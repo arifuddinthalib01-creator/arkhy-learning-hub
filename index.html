@@ -189,6 +189,7 @@ body.stu{--bg:#f1edff;--card:#fff;--tx:#1d2a6b;--mu:#5d648f;--bd:#e5e0fa;--pr:#4
 @media(min-width:600px){.abm{align-items:center;padding:20px}.abc{border-radius:26px}.abh{border-radius:26px 26px 0 0}}
 .lvr{flex-wrap:wrap}.lvr h2{word-break:break-word}
 .s3 main>.top3.top3{z-index:60}.s3 .top3 .rb{z-index:61}.s3 .dd{z-index:70}
+.abm.iv{z-index:120;align-items:center;padding:16px}
 </style></head><body><div id="app">Memuat…</div>
 <script>
 const M=(q,o,a)=>({k:'mc',q,o,a}),F=(q,a)=>({k:'fill',q,a}),O=a=>({k:'order',a}),X=p=>({k:'match',p});
@@ -1025,11 +1026,11 @@ Q(1,'Yesterday I ___ to the market.',['go','goes','went'],2),Q(1,'She ___ TV now
 Q(2,'I have ___ in Bali for two years.',['live','lived','living'],1),Q(2,'If it rains tomorrow, I ___ at home.',['would stay','will stay','stayed'],1),Q(2,'The window ___ by the boy.',['broke','was broken','has break'],1),Q(2,'You ___ smoke here. It is forbidden.',['mustn’t','don’t have to','needn’t'],0),Q(2,'I wish I ___ more free time.',['have','had','will have'],1),Q(2,'She has been studying English ___ 2020.',['for','since','during'],1),
 Q(3,'If I ___ the map, I wouldn’t have got lost.',['had checked','checked','would check'],0),Q(3,'You ___ told me earlier! Now it is too late.',['should have','should','must'],0),Q(3,'I ___ my car repaired yesterday.',['had','made','did'],0),Q(3,'My sister, ___ lives in Canada, is a nurse.',['who','that','which'],0),Q(3,'She is a very ___ person; you can always count on her.',['reliable','reliance','rely'],0),Q(3,'That is a valid point; ___, we should consider the costs.',['however','therefore','moreover'],0)];
 const $=document.getElementById('app');const SUPABASE_URL='https://fgqbqdgziqmqtgrwokdw.supabase.co',SUPABASE_KEY='sb_publishable_yjBbIIRQKK1l1-QbBEt6VQ_v7ifov8c';
-const VER='v3.3.1 · 26 Nov 2026';
+const VER='v3.4 · 26 Nov 2026';
 let sb,uid,me,all=[];
 const val=id=>(document.getElementById(id)||{value:''}).value.trim();
 const lvName=['Beginner','Elementary','Intermediate','Upper Intermediate'];
-const save=async()=>{try{const b={name:me.name,placed:!!me.placed,lv:me.lv||0,pt:me.pt==null?null:me.pt,p:me.p||{}};const r=await sb.from('profiles').update({...b,last_active:new Date().toISOString()}).eq('id',uid);if(r.error)await sb.from('profiles').update(b).eq('id',uid)}catch(e){}};
+const save=async()=>{try{const core={name:me.name,placed:!!me.placed,lv:me.lv||0,pt:me.pt==null?null:me.pt,p:me.p||{}},la=new Date().toISOString();let r=await sb.from('profiles').update({...core,tm:me.tm||{},last_active:la}).eq('id',uid);if(r.error)r=await sb.from('profiles').update({...core,last_active:la}).eq('id',uid);if(r.error)await sb.from('profiles').update(core).eq('id',uid)}catch(e){}};
 const pc=(s,t)=>Math.round(s/t*100);
 const pick=(a,n)=>shuf(a).slice(0,n);
 function shuf(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
@@ -1086,11 +1087,13 @@ async function auth(){const em=val('em'),pw=document.getElementById('pw').value;
 async function google(){const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)login(tr(r.error.message))}
 async function boot(se,chk){uid=se.user.id;const{data,error}=await sb.from('profiles').select('*').eq('id',uid).single();
  if(error||!data)return login('Profil tidak ditemukan. Pastikan supabase-setup.sql sudah dijalankan.');
- me=data;me.p=me.p||{};tb='b';if(me.role!='guru')await loadAS();
+ me=data;me.p=me.p||{};me.tm=me.tm||{};tb='b';if(me.role!='guru')await loadAS();
  if(chk&&who=='g'&&me.role!='guru'){await sb.auth.signOut();me=null;return login('Akun ini bukan akun guru. Gunakan tab Siswa.')}
  if(chk&&who=='s'&&me.role=='guru'){await sb.auth.signOut();me=null;return login('Akun ini terdaftar sebagai guru. Gunakan tab Guru.')}
+ if(me.role!='guru'){const ab=Object.keys(me.tm).filter(k=>me.tm[k]&&me.tm[k].at);if(ab.length){let lk=false;ab.forEach(k=>{const t=me.tm[k];t.at=null;t.v=(t.v||0)+1;if(t.v>=MAXV){t.lk=1;lk=true}});NOTE='Kamu meninggalkan modul test yang sedang berjalan (aplikasi ditutup atau dimuat ulang). Itu dihitung sebagai 1 pelanggaran.'+(lk?' Modul test tersebut sekarang <b>terkunci</b>. Hubungi gurumu untuk membuka kunci.':'')}}
  if(me.role!='guru')save();
- me.role=='guru'?teacher():home()}
+ me.role=='guru'?teacher():home();
+ if(NOTE){const n=NOTE;NOTE='';setTimeout(()=>warnBox('Peringatan',n),400)}}
 async function logout(){await sb.auth.signOut();me=null;mode='in';login()}
 let AS=[],TA=null;
 async function loadAS(){try{const{data,error}=await sb.from('assignments').select('*').order('created_at',{ascending:false});AS=error?[]:(data||[])}catch(e){AS=[]}}
@@ -1160,12 +1163,12 @@ function pageM(){const tg=['Let’s learn the basics!','Build your everyday Engl
    const cur=(full||!op)?-1:m.th.findIndex((_,ti)=>me.p[`${L.id}${mi}t${ti}`]==null);
    h+=`<details class="m3${full?' dn':''}" ${op?'open':''}><summary class=sm><i class="cn${full?'':' no'}">${full?'✓':mi+1}</i><span class=nm>${esc(m.t)}</span><small>${cnt}/${m.th.length}</small></summary><div class=in>`;
    m.th.forEach((t,ti)=>{const sc=me.p[`${L.id}${mi}t${ti}`],c=ti==cur;h+=`<div class="r3${c?' cur':''}">${thIcon(t.t,li,mi)}<span class=nm>${t.t}</span>${sc!=null?'<i class=ok3>✓</i>':''}<button class="b3${sc!=null?' g':c?' p':''}" onclick="theme(${li},${mi},${ti})">${sc!=null?'↻ Ulangi':'▶ Belajar'}</button></div>`});
-   h+=`<div class=t3>${ico('trophy',64)}<div class=nm><b>Modul Test</b> <small>⏱ ${fmtMin(testTime(li,mi))}</small><br><small>${!ok?'Selesaikan semua tema dulu.':ts!=null?'Nilai terakhir '+ts:'Siap dikerjakan'}</small></div><button class="b3 p" ${ok?'':'disabled'} onclick="mtest(${li},${mi})">▶ ${ts!=null?'Ulangi':'Mulai'}</button></div></div></details>`});
+   h+=`<div class=t3>${ico('trophy',64)}<div class=nm><b>Modul Test</b> <small>⏱ ${fmtMin(testTime(li,mi))}</small><br><small>${!ok?'Selesaikan semua tema dulu.':tmInfo(li,mi)||(ts!=null?'Nilai terakhir '+ts:'Siap dikerjakan')}</small></div><button class="b3 p" ${ok&&!tlocked(li,mi)?'':'disabled'} onclick="mtest(${li},${mi})">${tlocked(li,mi)?'🔒 Terkunci':'▶ '+(ts!=null?'Ulangi':'Mulai')}</button></div></div></details>`});
  });return h}
 function pageU(){const L=myTasks(),td=todayStr();
  const rows=L.map(a=>{const ri=refInfo(a.ref);if(!ri)return'';const dn=tdone(me,a),v=me.p[a.ref],lock=ri.li>me.lv,late=a.due_date&&td>a.due_date&&!dn,
-  ready=!ri.test||LV[ri.li].mods[ri.mi].th.every((_,ti)=>me.p[`${LV[ri.li].id}${ri.mi}t${ti}`]!=null),can=!lock&&ready;
-  return `<div class="r3${dn?'':' cur'}"><span class="ti3 ct"><img src="${IMG.nTug}" alt=""></span><span class=nm><b>${esc(a.title)}</b><br><small>${esc(ri.label)}${a.min_score?' · nilai min. '+a.min_score:''}${a.due_date?' · tenggat '+fmtDue(a.due_date):''}</small>${a.note?`<br><small>📌 ${esc(a.note)}</small>`:''}${lock?'<br><small>🔒 Level belum terbuka</small>':!ready?'<br><small>Selesaikan semua tema modul ini dulu.</small>':''}</span>${dn?`<span class="stp ok">✔ ${v}</span>`:late?'<span class="stp wn">Terlambat</span>':''}<button class="b3${dn?' g':' p'}" ${can?'':'disabled'} onclick="${ri.test?`mtest(${ri.li},${ri.mi})`:`theme(${ri.li},${ri.mi},${ri.ti})`}">${dn?'↻ Ulangi':'▶ Kerjakan'}</button></div>`}).join('');
+  ready=!ri.test||LV[ri.li].mods[ri.mi].th.every((_,ti)=>me.p[`${LV[ri.li].id}${ri.mi}t${ti}`]!=null),can=!lock&&ready&&!(ri.test&&tlocked(ri.li,ri.mi));
+  return `<div class="r3${dn?'':' cur'}"><span class="ti3 ct"><img src="${IMG.nTug}" alt=""></span><span class=nm><b>${esc(a.title)}</b><br><small>${esc(ri.label)}${a.min_score?' · nilai min. '+a.min_score:''}${a.due_date?' · tenggat '+fmtDue(a.due_date):''}</small>${a.note?`<br><small>📌 ${esc(a.note)}</small>`:''}${lock?'<br><small>🔒 Level belum terbuka</small>':!ready?'<br><small>Selesaikan semua tema modul ini dulu.</small>':''}${ri.test&&tlocked(ri.li,ri.mi)?'<br><small>🔒 Modul test terkunci. Hubungi gurumu.</small>':''}</span>${dn?`<span class="stp ok">✔ ${v}</span>`:late?'<span class="stp wn">Terlambat</span>':''}<button class="b3${dn?' g':' p'}" ${can?'':'disabled'} onclick="${ri.test?`mtest(${ri.li},${ri.mi})`:`theme(${ri.li},${ri.mi},${ri.ti})`}">${dn?'↻ Ulangi':'▶ Kerjakan'}</button></div>`}).join('');
  return `<div class=hr3><div class=hx style="padding:4px 6px"><div class=hrt>${ico('nTug',50)}<h2>Tugas</h2></div><p>Tugas dari gurumu${me.kelas?' untuk kelas '+esc(me.kelas):''}.</p></div></div>${rows||'<div class=pn><p class=mu>Belum ada tugas. 🎉</p></div>'}`}
 function pageL(pct){const ic=['tBeg','tEle','tInt'];
  return `<div class=hr3><img class=bo src="${IMG.boyPrac}" alt=""><div class=hx><div class=hrt>${ico('gamepad',52)}<h2>Latihan Mandiri</h2></div><p>Soal acak dari materi yang sudah terbuka. Tidak memengaruhi nilai.</p><div class=pb3><i style="width:${pct}%"></i></div></div></div>`
@@ -1179,7 +1182,7 @@ function pageE(){let tot=1,dn=me.pt!=null?1:0;LV.forEach((L,li)=>{if(li>me.lv)re
   const ok=m.th.every((_,ti)=>me.p[`${L.id}${mi}t${ti}`]!=null),ts=me.p[`${L.id}${mi}T`],pass=(ts||0)>=70,op=!pass&&!opened;if(op)opened=true;
   h+=`<details class="m3${pass?' dn':''}" ${op?'open':''}><summary class=sm><i class="cn${pass?'':' no'}">${pass?'✓':mi+1}</i><span class=nm>${L.n} · ${esc(m.t)}</span></summary><div class=in>`;
   m.th.forEach((t,ti)=>{const sc=me.p[`${L.id}${mi}t${ti}`];h+=rowE(thIcon(t.t,li,mi),`${L.n}: ${t.t}`,sc!=null?'Skor terakhir '+sc+'%':'Belum dikerjakan',`<button class="b3${sc!=null?' g':' p'}" onclick="startEx(${li},${mi},${ti})">${sc!=null?'↻ Ulangi':'▶ Mulai'}</button>`)});
-  h+=rowE(tile('tPuzzle'),`${L.n}: Modul ${mi+1} Test`,`Uji kompetensi Modul ${mi+1}${ts!=null?' – nilai '+ts:''} · ⏱ ${fmtMin(testTime(li,mi))}`,pass?`<button class="b3 g" onclick="mtest(${li},${mi})">✓ Lulus</button>`:`<button class="b3 p" ${ok?'':'disabled'} onclick="mtest(${li},${mi})">${ok?'▶ Mulai':'🔒'}</button>`)+'</div></details>'})});
+  h+=rowE(tile('tPuzzle'),`${L.n}: Modul ${mi+1} Test`,`Uji kompetensi Modul ${mi+1}${ts!=null?' – nilai '+ts:''} · ⏱ ${fmtMin(testTime(li,mi))}${tmInfo(li,mi)?' · '+tmInfo(li,mi):''}`,pass?`<button class="b3 g" ${tlocked(li,mi)?'disabled':''} onclick="mtest(${li},${mi})">${tlocked(li,mi)?'🔒':'✓ Lulus'}</button>`:`<button class="b3 p" ${ok&&!tlocked(li,mi)?'':'disabled'} onclick="mtest(${li},${mi})">${ok&&!tlocked(li,mi)?'▶ Mulai':'🔒'}</button>`)+'</div></details>'})});
  return h+`<details class=m3><summary class=sm><i class="cn no">📋</i><span class=nm>Riwayat nilai lengkap</span></summary><div class=in>${pageH().replace('<h2 style="margin-top:0">📊 Evaluasi</h2>','')}</div></details>`}
 function free(li){tb='l';const pool=[];LV.forEach((L,i)=>{if(i>me.lv||(li>=0&&i!=li))return;L.mods.forEach(m=>m.th&&m.th.forEach(t=>pool.push(...(t.bank||t.ex))))});run(pick(pool,10),(sc,n,w)=>fin2('Latihan bebas: '+sc+' dari '+n+' benar',pc(sc,n),w,`<button onclick="free(${li})">Latihan lagi</button>`))}
 function pageH(){let r=`<tr><td>Placement Test</td><td>${me.pt!=null?me.pt+'%':'Belum diambil'}</td></tr>`;
@@ -1256,10 +1259,43 @@ function fin2(title,pct,w,extra){WR=w;const st=pct>=90?3:pct>=70?2:pct>=40?1:0,m
  tag(`<div class="ls res"><div class=lc style="text-align:center;padding:24px 16px"><div style="font-size:2.2rem">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${msg}</h2><div class=score>${pct}%</div><p class=mu>${title}</p>${w.length?`<p>${w.length} soal salah. Mau mengulanginya?</p><button class="p go" onclick="redo()">🔁 Ulangi soal yang salah</button>`:'<p>🎉 Semua benar!</p>'}${extra||''}<button onclick="home()">Kembali</button></div></div>`)}
 function redo(){run(WR,(sc,n,w)=>fin2('Ulangan: '+sc+' dari '+n+' benar',pc(sc,n),w))}
 function startEx(li,mi,ti){const L=LV[li],t=L.mods[mi].th[ti],list=t.bank?pick(t.bank,6):t.ex;run(list,(sc,n,w)=>{me.p[`${L.id}${mi}t${ti}`]=pc(sc,n);save();fin2('Latihan: '+sc+' dari '+n+' benar',pc(sc,n),w,`<button onclick="startEx(${li},${mi},${ti})">Latihan soal baru</button>`)})}
-function mtest(li,mi){const L=LV[li],m=L.mods[mi],T=testTime(li,mi),n=m.test==='auto'?10:m.test.length;
- tag(`<div class=ls><div class=lh><span class=bn>Modul Test</span><span class=hi>${['Hello!','Let’s go!','Great!','Excellent!'][li]} 🇬🇧</span></div><div class=lc style="text-align:center;padding:22px 16px"><h2 style="margin:0 0 4px">${esc(m.t)}</h2><p class=mu style="margin:0 0 14px">${L.n}</p><div class=grid><div class="card st"><b>📝 ${n}</b><span class=mu>soal</span></div><div class="card st"><b>⏱ ${fmtMin(T)}</b><span class=mu>waktu</span></div><div class="card st"><b>🎯 70</b><span class=mu>nilai lulus</span></div></div><p class=mu style="margin:14px 0">Waktu mulai berjalan saat kamu menekan Mulai dan tidak berhenti sampai tes selesai. Jika waktu habis, soal yang belum dijawab dihitung salah.</p><button class="p go" onclick="doTest(${li},${mi})">▶ Mulai Modul Test</button><button onclick="home()">Kembali</button></div></div>`)}
-function doTest(li,mi){const L=LV[li],m=L.mods[mi],list=m.test==='auto'?pick(m.th.flatMap(t=>t.bank),10):m.test;run(list,(sc,n,w,info)=>{const v=pc(sc,n),pass=v>=70;me.p[`${L.id}${mi}T`]=Math.max(v,me.p[`${L.id}${mi}T`]||0);const allOk=L.mods.every((x,k)=>x.soon||(me.p[`${L.id}${k}T`]||0)>=70);if(pass&&allOk&&me.lv==li&&li<LV.length-1)me.lv=li+1;save();
- fin2('Modul Test: '+sc+' dari '+n+' benar'+(info?(info.timeout?' · ⏰ waktu habis':' · waktu '+fmtS(info.used)+' dari '+fmtS(info.limit)):''),v,w,`<p>${pass?'Lulus! 🎉'+(li<LV.length-1&&me.lv==li+1?' Level '+lvName[li+1]+' terbuka.':(li<LV.length-1&&me.lv==li?' Lulus semua modul test yang tersedia untuk membuka level berikutnya.':'')):'Belum lulus (minimal 70). Pelajari lagi dan coba ulang.'}</p>`)},{time:testTime(li,mi)})}
+/* ===== Aturan modul test: kesempatan, pelanggaran, kunci ===== */
+const MAXF=3,MAXV=3;
+let GUARD=null,AWAY=null,NOTE='';
+const tmk=(li,mi)=>LV[li].id+mi;
+const tmg=k=>(me.tm&&me.tm[k])||{f:0,v:0,lk:0,at:null};
+function tmo(k){me.tm=me.tm||{};return me.tm[k]||(me.tm[k]={f:0,v:0,lk:0,at:null})}
+const tlocked=(li,mi)=>!!tmg(tmk(li,mi)).lk;
+function tmInfo(li,mi){const t=tmg(tmk(li,mi)),pass=(me.p[`${LV[li].id}${mi}T`]||0)>=70;if(t.lk)return '🔒 Terkunci karena pelanggaran. Hubungi gurumu untuk membuka kunci.';if(!pass&&t.f>0)return `Gagal ${t.f}/${MAXF}. Sisa kesempatan ${MAXF-t.f}.`;return ''}
+function resetLevel(li){const id=LV[li].id,re=new RegExp('^'+id+'\\d');Object.keys(me.p).forEach(k=>{if(re.test(k))delete me.p[k]});LV[li].mods.forEach((m,mi)=>{if(me.tm)delete me.tm[id+mi]})}
+function warnBox(title,html,btn){const o=document.querySelector('.abm.iv');if(o)o.remove();const d=document.createElement('div');d.className='abm iv';
+ d.innerHTML=`<div class=abc style="max-width:420px;border-radius:26px;margin:16px"><div class=abh style="padding:16px 18px"><div style="font-size:1.8rem">⚠️</div><div><h2>${title}</h2></div></div><div class=abb style="margin-top:-6px;padding-top:14px"><div class=abk><p>${html}</p></div><button class="p go" style="width:100%;margin:0" onclick="this.closest('.abm').remove()">${btn||'Mengerti'}</button></div></div>`;document.body.appendChild(d)}
+document.addEventListener('visibilitychange',()=>{if(!GUARD)return;if(document.hidden){AWAY=AWAY||{t:Date.now()};AWAY.h=true}else backIn()});
+addEventListener('blur',()=>{if(GUARD&&!AWAY)AWAY={t:Date.now(),h:false}});
+addEventListener('focus',()=>{if(GUARD)backIn()});
+function backIn(){if(!GUARD||!AWAY)return;const a=AWAY;AWAY=null;if(a.h||Date.now()-a.t>=2000)violate()}
+function violate(){const g=GUARD;if(!g)return;const t=tmo(g.key);t.v=(t.v||0)+1;
+ if(t.v>=MAXV){t.lk=1;t.at=null;GUARD=null;AWAY=null;clearInterval(TMR);const w=document.querySelector('.abm.iv');if(w)w.remove();save();
+  tag(`<div class=card style="max-width:480px;margin:30px auto;text-align:center"><div style="font-size:2.4rem">🔒</div><h2>Modul Test terkunci</h2><p>Kamu melakukan ${MAXV} pelanggaran (keluar atau meminimalkan aplikasi saat tes). Tes dihentikan dan modul test ini terkunci.</p><p class=mu>Hubungi gurumu untuk membuka kunci.</p><button class="p go" onclick="home()">Kembali</button></div>`);return}
+ save();warnBox('Peringatan pelanggaran '+t.v+' dari '+MAXV,`Kamu keluar atau meminimalkan aplikasi saat modul test. Waktu tes tetap berjalan. <b>Pelanggaran ke-${MAXV} akan mengunci modul test.</b> Sisa: ${MAXV-t.v}.`,'Lanjutkan tes')}
+function mtest(li,mi){const L=LV[li],m=L.mods[mi],T=testTime(li,mi),n=m.test==='auto'?10:m.test.length,t=tmg(tmk(li,mi)),pass=(me.p[`${L.id}${mi}T`]||0)>=70,lk=!!t.lk;
+ tag(`<div class=ls><div class=lh><span class=bn>Modul Test</span><span class=hi>${['Hello!','Let’s go!','Great!','Excellent!'][li]} 🇬🇧</span></div><div class=lc style="text-align:center;padding:22px 16px"><h2 style="margin:0 0 4px">${esc(m.t)}</h2><p class=mu style="margin:0 0 14px">${L.n}</p><div class=grid><div class="card st"><b>📝 ${n}</b><span class=mu>soal</span></div><div class="card st"><b>⏱ ${fmtMin(T)}</b><span class=mu>waktu</span></div><div class="card st"><b>🎯 70</b><span class=mu>nilai lulus</span></div></div>${lk?`<div class="fb2 bd" style="text-align:left"><b>🔒 Modul test terkunci</b><br>Kamu melakukan ${MAXV} pelanggaran pada modul test ini. Hubungi gurumu untuk membuka kunci.</div>`:`<div class="fb2 gd" style="text-align:left"><b>Aturan modul test</b><br>• Waktu berjalan sejak kamu menekan Mulai dan tidak berhenti. Jika waktu habis, soal yang belum dijawab dihitung salah.<br>• Jangan keluar atau meminimalkan aplikasi. Setiap pelanggaran diberi peringatan, dan ${MAXV} pelanggaran mengunci modul test.<br>• Belum lulus (nilai di bawah 70) ${MAXF} kali: progres level ${L.n} direset ke Modul 1.${pass?'<br>• Kamu sudah lulus modul ini, jadi percobaan ulang tidak dihitung sebagai kegagalan.':''}</div><p class=mu style="margin:10px 0 0">Pelanggaran: <b>${t.v||0}/${MAXV}</b> · Gagal: <b>${pass?'-':(t.f||0)+'/'+MAXF}</b></p>`}<div style="margin-top:14px">${lk?'':`<button class="p go" onclick="doTest(${li},${mi})">▶ Mulai Modul Test</button>`}<button onclick="home()">Kembali</button></div></div></div>`)}
+function doTest(li,mi){const L=LV[li],m=L.mods[mi],key=tmk(li,mi);
+ if(tlocked(li,mi))return mtest(li,mi);
+ const list=m.test==='auto'?pick(m.th.flatMap(t=>t.bank),10):m.test,t=tmo(key);
+ t.at=Date.now();save();GUARD={key,li,mi};AWAY=null;
+ run(list,(sc,n,w,info)=>{GUARD=null;AWAY=null;t.at=null;
+  const v=pc(sc,n),pass=v>=70,kk=`${L.id}${mi}T`,prev=(me.p[kk]||0)>=70;let msg,wr=w;
+  me.p[kk]=Math.max(v,me.p[kk]||0);
+  if(pass){t.f=0;const allOk=L.mods.every((x,k)=>x.soon||(me.p[`${L.id}${k}T`]||0)>=70);if(allOk&&me.lv==li&&li<LV.length-1)me.lv=li+1;
+   msg=`<p>Lulus! 🎉${li<LV.length-1&&me.lv==li+1?' Level '+lvName[li+1]+' terbuka.':(li<LV.length-1&&me.lv==li?' Lulus semua modul test yang tersedia untuk membuka level berikutnya.':'')}</p>`}
+  else if(prev)msg='<p>Belum lulus pada percobaan ini, tetapi nilai lulusmu sebelumnya tetap tersimpan.</p>';
+  else{t.f=(t.f||0)+1;
+   if(t.f>=MAXF){resetLevel(li);wr=[];msg=`<p>⚠️ Kesempatan habis: ${MAXF} kali belum lulus. Progres level <b>${L.n}</b> direset ke <b>Modul 1</b>. Pelajari ulang materinya, lalu coba lagi.</p>`}
+   else msg=`<p>Belum lulus (minimal 70). Sisa kesempatan: <b>${MAXF-t.f}</b> dari ${MAXF}. Jika gagal ${MAXF} kali, progres level ${L.n} direset ke Modul 1.</p>`}
+  save();
+  fin2('Modul Test: '+sc+' dari '+n+' benar'+(info?(info.timeout?' · ⏰ waktu habis':' · waktu '+fmtS(info.used)+' dari '+fmtS(info.limit)):''),v,wr,msg)},{time:testTime(li,mi)})}
+
 function run(list,done,opts){let i=0,ok=0,wrong=[],stk=0,ans=false;const T=opts&&opts.time,t0=Date.now(),end=T?t0+T*1000:0;clearInterval(TMR);
  const finish=to=>{clearInterval(TMR);done(ok,list.length,wrong,T?{timeout:!!to,used:Math.min(T,Math.round((Date.now()-t0)/1000)),limit:T}:null)};
  if(T)TMR=setInterval(()=>{const el=document.getElementById('tmr');if(!el){clearInterval(TMR);return}const r=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent='⏱ '+fmtS(r);el.classList.toggle('lo',r<=60);if(r<=0){wrong.push(...list.slice(i+(ans?1:0)));finish(true)}},500);
@@ -1288,8 +1324,8 @@ function run(list,done,opts){let i=0,ok=0,wrong=[],stk=0,ans=false;const T=opts&
  next()}
 let TF={k:'',q:'',a:false};
 const tkeys=()=>{const k=[];LV.forEach(L=>L.mods.forEach((m,mi)=>m.th&&m.th.forEach((t,ti)=>k.push({key:`${L.id}${mi}t${ti}`,lv:L.n,t:t.t}))));return k};
-function stat(x){const p=x.p||{},ks=tkeys(),th=ks.filter(k=>p[k.key]!=null).length,v=Object.values(p),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null,d=x.last_active?Math.floor((Date.now()-new Date(x.last_active))/864e5):null;return{th,T:ks.length,avg,d}}
-function why(s){const w=[];if(s.d!=null&&s.d>=7)w.push('tidak aktif '+s.d+' hari');if(s.avg!=null&&s.avg<60)w.push('rata-rata di bawah 60');if(s.th==0&&(s.d==null||s.d>=3))w.push('belum mulai belajar');return w.join(', ')}
+function stat(x){const p=x.p||{},ks=tkeys(),th=ks.filter(k=>p[k.key]!=null).length,v=Object.values(p),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null,d=x.last_active?Math.floor((Date.now()-new Date(x.last_active))/864e5):null;const lk=Object.values(x.tm||{}).filter(t=>t&&t.lk).length;return{th,T:ks.length,avg,d,lk}}
+function why(s){const w=[];if(s.d!=null&&s.d>=7)w.push('tidak aktif '+s.d+' hari');if(s.avg!=null&&s.avg<60)w.push('rata-rata di bawah 60');if(s.th==0&&(s.d==null||s.d>=3))w.push('belum mulai belajar');if(s.lk)w.push('modul test terkunci');return w.join(', ')}
 const fmtD=x=>x.last_active?new Date(x.last_active).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
 async function teacher(){tag('<div class=card>Memuat data siswa…</div>');
  const{data,error}=await sb.from('profiles').select('*').eq('role','siswa').order('name');
@@ -1344,23 +1380,29 @@ function timeCard(){const r=LV.map((L,li)=>L.mods.map((m,mi)=>m.th?`<tr><td>${L.
 async function saveG(){const n=val('gn');if(!n)return document.getElementById('gm').textContent='Nama tidak boleh kosong.';
  const{data,error}=await sb.from('profiles').update({name:n}).eq('id',uid).select();const ok=!error&&data&&data.length;
  document.getElementById('gm').textContent=ok?'Tersimpan ✅':'Gagal menyimpan.'+(error?' ('+error.message+')':'');if(ok)me.name=n}
-function pageHt(){return `<div class=pn><h2 style="margin-top:0">🎧 Panduan singkat</h2><div class=rw><span>👆</span><span class=nm>Klik baris siswa di Daftar Siswa untuk melihat nilai tiap tema dan modul test.</span></div><div class=rw><span>⚙️</span><span class=nm>Di halaman detail siswa, Anda bisa mengubah kelas dan level, atau mereset progres.</span></div><div class=rw><span>⚠️</span><span class=nm>Tanda perhatian muncul jika siswa tidak aktif 7 hari, rata-rata nilai di bawah 60, atau belum mulai belajar.</span></div><div class=rw><span>⬇</span><span class=nm>Export CSV menyimpan data siswa yang sedang tampil (sesuai filter) ke file yang bisa dibuka di Excel.</span></div><div class=rw><span>🔑</span><span class=nm>Siswa yang lupa password bisa memakai tautan Lupa password? di halaman login.</span></div></div>`}
+function pageHt(){return `<div class=pn><h2 style="margin-top:0">🎧 Panduan singkat</h2><div class=rw><span>👆</span><span class=nm>Klik baris siswa di Daftar Siswa untuk melihat nilai tiap tema dan modul test.</span></div><div class=rw><span>⚙️</span><span class=nm>Di halaman detail siswa, Anda bisa mengubah kelas dan level, atau mereset progres.</span></div><div class=rw><span>⚠️</span><span class=nm>Tanda perhatian muncul jika siswa tidak aktif 7 hari, rata-rata nilai di bawah 60, atau belum mulai belajar.</span></div><div class=rw><span>⬇</span><span class=nm>Export CSV menyimpan data siswa yang sedang tampil (sesuai filter) ke file yang bisa dibuka di Excel.</span></div><div class=rw><span>🔑</span><span class=nm>Siswa yang lupa password bisa memakai tautan Lupa password? di halaman login.</span></div><div class=rw><span>🔒</span><span class=nm>Modul test terkunci karena 3 pelanggaran (keluar atau meminimalkan aplikasi). Buka kuncinya di halaman detail siswa. Gagal 3 kali otomatis mereset progres level siswa ke Modul 1.</span></div></div>`}
 function csv(whole){const mt=[];LV.forEach(L=>L.mods.forEach((m,mi)=>m.th&&mt.push({n:L.n+' M'+(mi+1),k:L.id+mi+'T'})));const ks=tkeys(),f=whole?all:filt(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const head=['Nama','Email','Kelas','Level','Placement','Tema selesai','Rata-rata','Terakhir aktif',...ks.map(k=>k.lv+': '+k.t),...mt.map(x=>x.n+': Modul Test')];
  const rs=f.map(x=>{const p=x.p||{},s=stat(x);return [x.name,x.email,x.kelas,lvName[x.lv||0],x.pt,s.th+'/'+s.T,s.avg,x.last_active?x.last_active.slice(0,10):'',...ks.map(k=>p[k.key]),...mt.map(x=>p[x.k])]});
  const t='\ufeff'+[head,...rs].map(r=>r.map(q).join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='arkhy-nilai-siswa.csv';a.click()}
+function tmCard(x){const rows=Object.keys(x.tm||{}).map(k=>{const t=x.tm[k]||{};if(!(t.f||t.v||t.lk))return'';const li='beiu'.indexOf(k[0]),mi=+k.slice(1),m=LV[li]&&LV[li].mods[mi];if(!m||!m.th)return'';
+ return `<tr><td>${LV[li].n}: Modul ${mi+1}</td><td>${t.f||0}/${MAXF}</td><td>${t.v||0}/${MAXV}</td><td>${t.lk?'<span class="stp wn">🔒 Terkunci</span>':'-'}</td><td><button onclick="unlockT('${x.id}','${k}')" style="padding:4px 10px;margin:0">Buka kunci &amp; reset hitungan</button></td></tr>`}).join('');
+ return rows?`<div class="card tbl"><h3>🔒 Modul test: kegagalan dan pelanggaran</h3><table style="min-width:560px"><tr><th>Modul</th><th>Gagal</th><th>Pelanggaran</th><th>Status</th><th></th></tr>${rows}</table></div>`:''}
+async function unlockT(id,k){const x=all.find(i=>i.id==id);if(!x)return;const tm={...(x.tm||{})};tm[k]={f:0,v:0,lk:0,at:null};
+ const{data,error}=await sb.from('profiles').update({tm}).eq('id',id).select();
+ if(error||!data||!data.length)return alert('Gagal membuka kunci. Pastikan supabase-update-3.sql sudah dijalankan.');x.tm=tm;detail(id)}
 function detail(id){const x=all.find(i=>i.id==id);if(!x)return dash();const p=x.p||{},s=stat(x),w=why(s);
  let r=`<tr><td>Placement Test</td><td>${x.pt!=null?x.pt+'%':'-'}</td></tr>`;
  LV.forEach(L=>L.mods.forEach((m,mi)=>{if(!m.th)return;m.th.forEach((t,ti)=>{const v=p[`${L.id}${mi}t${ti}`];r+=`<tr><td>${L.n}: ${t.t}</td><td>${v!=null?v+'%':'-'}</td></tr>`});const v=p[`${L.id}${mi}T`];r+=`<tr><td><b>${L.n}: Modul Test</b></td><td>${v!=null?v+(v>=70?' ✅ Lulus':' ❌ Belum lulus'):'-'}</td></tr>`}));
- tshell(`<button onclick="dash()">← Kembali</button><div class=card><h2>${esc(x.name||'-')}</h2><p class=mu>${esc(x.email||'')}</p><p>${w?'⚠️ '+esc(w):'✅ Perkembangan baik'}</p><p class=mu>Terakhir aktif: ${fmtD(x)} · Progres ${pc(s.th,s.T)}% · Rata-rata ${s.avg==null?'-':s.avg+'%'}</p><div class=bar><i style="width:${pc(s.th,s.T)}%"></i></div></div><div class=card><h3>Pengaturan siswa</h3><label class=mu>Kelas / angkatan</label><input id=dk value="${esc(x.kelas||'')}" maxlength=30><label class=mu>Level aktif</label><select id=dl>${lvName.map((n,i)=>`<option value=${i} ${(x.lv||0)==i?'selected':''}>${n}</option>`).join('')}</select><div style="margin-top:10px"><button class=p onclick="saveS('${x.id}')">Simpan</button><button onclick="resetS('${x.id}')" style="color:var(--bad)">Reset progres</button></div><p id=dm class=mu></p></div><div class="card tbl"><h3>Riwayat nilai</h3><table style="min-width:0"><tr><th>Aktivitas</th><th>Nilai</th></tr>${r}</table></div>`)}
+ tshell(`<button onclick="dash()">← Kembali</button><div class=card><h2>${esc(x.name||'-')}</h2><p class=mu>${esc(x.email||'')}</p><p>${w?'⚠️ '+esc(w):'✅ Perkembangan baik'}</p><p class=mu>Terakhir aktif: ${fmtD(x)} · Progres ${pc(s.th,s.T)}% · Rata-rata ${s.avg==null?'-':s.avg+'%'}</p><div class=bar><i style="width:${pc(s.th,s.T)}%"></i></div></div><div class=card><h3>Pengaturan siswa</h3><label class=mu>Kelas / angkatan</label><input id=dk value="${esc(x.kelas||'')}" maxlength=30><label class=mu>Level aktif</label><select id=dl>${lvName.map((n,i)=>`<option value=${i} ${(x.lv||0)==i?'selected':''}>${n}</option>`).join('')}</select><div style="margin-top:10px"><button class=p onclick="saveS('${x.id}')">Simpan</button><button onclick="resetS('${x.id}')" style="color:var(--bad)">Reset progres</button></div><p id=dm class=mu></p></div>${tmCard(x)}<div class="card tbl"><h3>Riwayat nilai</h3><table style="min-width:0"><tr><th>Aktivitas</th><th>Nilai</th></tr>${r}</table></div>`)}
 async function saveS(id){const x=all.find(i=>i.id==id),k=val('dk'),l=+document.getElementById('dl').value;
  const{data,error}=await sb.from('profiles').update({kelas:k||null,lv:l}).eq('id',id).select();
  const ok=!error&&data&&data.length;document.getElementById('dm').textContent=ok?'Tersimpan ✅':'Gagal menyimpan. Pastikan supabase-update-1.sql sudah dijalankan.'+(error?' ('+error.message+')':'');if(ok){x.kelas=k||null;x.lv=l}}
 async function resetS(id){if(!confirm('Reset semua progres siswa ini? Tindakan ini tidak bisa dibatalkan.'))return;const x=all.find(i=>i.id==id);
- const{data,error}=await sb.from('profiles').update({p:{},lv:0,placed:false,pt:null}).eq('id',id).select();
+ let r=await sb.from('profiles').update({p:{},lv:0,placed:false,pt:null,tm:{}}).eq('id',id).select();if(r.error)r=await sb.from('profiles').update({p:{},lv:0,placed:false,pt:null}).eq('id',id).select();const{data,error}=r;
  if(error||!data||!data.length)return document.getElementById('dm').textContent='Gagal reset. Pastikan supabase-update-1.sql sudah dijalankan.';
- Object.assign(x,{p:{},lv:0,placed:false,pt:null});detail(id)}
+ Object.assign(x,{p:{},lv:0,placed:false,pt:null,tm:{}});detail(id)}
 document.addEventListener('click',e=>{const d=document.getElementById('dd');if(d&&!e.target.closest('.hb')&&!e.target.closest('#dd')){d.style.display='none';d.dataset.w=''}});
 init();
 </script></body></html>
