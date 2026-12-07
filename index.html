@@ -191,6 +191,9 @@ body.stu{--bg:#f1edff;--card:#fff;--tx:#1d2a6b;--mu:#5d648f;--bd:#e5e0fa;--pr:#4
 .s3 main>.top3.top3{z-index:60}.s3 .top3 .rb{z-index:61}.s3 .dd{z-index:70}
 .abm.iv{z-index:120;align-items:center;padding:16px}
 .vid{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;margin:12px 0 4px;background:#000}
+.bo3{cursor:pointer;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}.bo3.wig{animation:wig .9s ease}
+@keyframes wig{0%{transform:none}15%{transform:rotate(-7deg) scale(1.05)}35%{transform:rotate(6deg) translateY(-10px) scale(1.07)}55%{transform:rotate(-4deg) translateY(-4px)}75%{transform:rotate(2deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.bo3.wig{animation:none}}
 </style></head><body><div id="app">Memuat…</div>
 <script>
 const M=(q,o,a)=>({k:'mc',q,o,a}),F=(q,a)=>({k:'fill',q,a}),O=a=>({k:'order',a}),X=p=>({k:'match',p});
@@ -1027,7 +1030,7 @@ Q(1,'Yesterday I ___ to the market.',['go','goes','went'],2),Q(1,'She ___ TV now
 Q(2,'I have ___ in Bali for two years.',['live','lived','living'],1),Q(2,'If it rains tomorrow, I ___ at home.',['would stay','will stay','stayed'],1),Q(2,'The window ___ by the boy.',['broke','was broken','has break'],1),Q(2,'You ___ smoke here. It is forbidden.',['mustn’t','don’t have to','needn’t'],0),Q(2,'I wish I ___ more free time.',['have','had','will have'],1),Q(2,'She has been studying English ___ 2020.',['for','since','during'],1),
 Q(3,'If I ___ the map, I wouldn’t have got lost.',['had checked','checked','would check'],0),Q(3,'You ___ told me earlier! Now it is too late.',['should have','should','must'],0),Q(3,'I ___ my car repaired yesterday.',['had','made','did'],0),Q(3,'My sister, ___ lives in Canada, is a nurse.',['who','that','which'],0),Q(3,'She is a very ___ person; you can always count on her.',['reliable','reliance','rely'],0),Q(3,'That is a valid point; ___, we should consider the costs.',['however','therefore','moreover'],0)];
 const $=document.getElementById('app');const SUPABASE_URL='https://fgqbqdgziqmqtgrwokdw.supabase.co',SUPABASE_KEY='sb_publishable_yjBbIIRQKK1l1-QbBEt6VQ_v7ifov8c';
-const VER='v3.6 · 7 Des 2026';
+const VER='v3.7 · 7 Des 2026';
 let sb,uid,me,all=[];
 const val=id=>(document.getElementById(id)||{value:''}).value.trim();
 const lvName=['Beginner','Elementary','Intermediate','Upper Intermediate'];
@@ -1148,7 +1151,7 @@ function home(){
  if(tb=='m')c=pageM();if(tb=='u')c=pageU();if(tb=='l')c=pageL(pct);if(tb=='h')c=pageE();if(tb=='p')c=pageP(done.length,ks.length);
  shell(c,pct)}
 function pageB(total,done,avg,nx,pct,pend){
- return `<div class=hero3><div class=hrow><div class=ht><p class=mu style="margin:0">Selamat datang kembali,</p><h2 class=nmh>${esc(me.name)} 👋</h2><span class=chip3>${ico('sChart',18)} Level ${lvName[me.lv]}</span><div class=pb3><i style="width:${pct}%"></i></div><p class=mu style="margin:6px 0 0">${done} dari ${total} tema selesai (<b>${pct}%</b>)</p></div><img class=bo3 src="${IMG.boyHome}" alt=""></div>${nx?`<button class=cta onclick="theme(${nx[0]},${nx[1]},${nx[2]})">▶ Lanjutkan: ${LV[nx[0]].mods[nx[1]].th[nx[2]].t}<i class=ch>›</i></button>`:'<p>🎉 Semua tema level ini selesai. Ikuti Modul Test di menu Materi!</p>'}</div>
+ return `<div class=hero3><div class=hrow><div class=ht><p class=mu style="margin:0">Selamat datang kembali,</p><h2 class=nmh>${esc(me.name)} 👋</h2><span class=chip3>${ico('sChart',18)} Level ${lvName[me.lv]}</span><div class=pb3><i style="width:${pct}%"></i></div><p class=mu style="margin:6px 0 0">${done} dari ${total} tema selesai (<b>${pct}%</b>)</p></div><img class=bo3 src="${IMG.boyHome}" alt="Keep learning!" role=button tabindex=0 onclick="boyTap(this)" onkeydown="if(event.key=='Enter')boyTap(this)"></div>${nx?`<button class=cta onclick="theme(${nx[0]},${nx[1]},${nx[2]})">▶ Lanjutkan: ${LV[nx[0]].mods[nx[1]].th[nx[2]].t}<i class=ch>›</i></button>`:'<p>🎉 Semua tema level ini selesai. Ikuti Modul Test di menu Materi!</p>'}</div>
 <div class=st3><div class="sc3 a">${ico('sLight',44)}<div><b>${lvName[me.lv]}</b><span>Level aktif</span></div></div><div class="sc3 b">${ico('sTrophy',44)}<div><b>${done}/${total}</b><span>Tema selesai</span></div></div><div class="sc3 c">${ico('sChart',44)}<div><b>${avg}%</b><span>Rata-rata skor</span></div></div></div>
 ${showInst()?`<div class="pn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">📲 <span class=nm style="flex:1;min-width:180px">Pasang Arkhy di layar utama HP agar lebih mudah dibuka.</span><button class="b3 p" onclick="installApp()">Pasang</button><button class=b3 onclick="hideInst()">Nanti</button></div>`:''}${pend?`<div class="r3 cur" style="cursor:pointer" onclick="nav('u')"><span class="ti3 ct"><img src="${IMG.nTug}" alt=""></span><span class=nm><b>${pend} tugas</b> belum selesai<br><small>Ketuk untuk melihat tugas dari gurumu</small></span><button class="b3 p">Lihat ›</button></div>`:''}<img class=scn src="${IMG.scenic}" alt="">`}
 function pageM(){const tg=['Let’s learn the basics!','Build your everyday English!','Speak with confidence!','Think, argue, and write with precision!'];let h='';
@@ -1257,7 +1260,7 @@ let WR=[];
 const PR=['Mantap! 🎉','Keren! 👏','Benar sekali! ⭐','Hebat! 🚀','Tepat! ✅'],EN=['Tidak apa-apa, belajar dari sini 📘','Semangat, coba lagi nanti 💪','Hampir! Ingat jawabannya ya 💡'];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const KT={mc:['🔘','Pilihan ganda'],fill:['✏️','Isi titik-titik'],order:['🧩','Susun kalimat'],match:['🔗','Cocokkan']};
-function fin2(title,pct,w,extra){WR=w;const st=pct>=90?3:pct>=70?2:pct>=40?1:0,msg=pct>=90?'Luar biasa! 🏆':pct>=70?'Bagus sekali! 🎉':pct>=40?'Lumayan, terus berlatih! 💪':'Jangan menyerah, coba lagi! 🌱';
+function fin2(title,pct,w,extra){WR=w;setTimeout(()=>sfx(pct>=70?'win':'end'),350);const st=pct>=90?3:pct>=70?2:pct>=40?1:0,msg=pct>=90?'Luar biasa! 🏆':pct>=70?'Bagus sekali! 🎉':pct>=40?'Lumayan, terus berlatih! 💪':'Jangan menyerah, coba lagi! 🌱';
  tag(`<div class="ls res"><div class=lc style="text-align:center;padding:24px 16px"><div style="font-size:2.2rem">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${msg}</h2><div class=score>${pct}%</div><p class=mu>${title}</p>${w.length?`<p>${w.length} soal salah. Mau mengulanginya?</p><button class="p go" onclick="redo()">🔁 Ulangi soal yang salah</button>`:'<p>🎉 Semua benar!</p>'}${extra||''}<button onclick="home()">Kembali</button></div></div>`)}
 function redo(){run(WR,(sc,n,w)=>fin2('Ulangan: '+sc+' dari '+n+' benar',pc(sc,n),w))}
 function startEx(li,mi,ti){const L=LV[li],t=L.mods[mi].th[ti],list=t.bank?pick(t.bank,6):t.ex;run(list,(sc,n,w)=>{me.p[`${L.id}${mi}t${ti}`]=pc(sc,n);save();fin2('Latihan: '+sc+' dari '+n+' benar',pc(sc,n),w,`<button onclick="startEx(${li},${mi},${ti})">Latihan soal baru</button>`)})}
@@ -1303,12 +1306,16 @@ function doTest(li,mi){const L=LV[li],m=L.mods[mi],key=tmk(li,mi);
   save();
   fin2('Modul Test: '+sc+' dari '+n+' benar'+(dead?' · 💔 nyawa habis':info&&info.timeout?' · ⏰ waktu habis':info?' · waktu '+fmtS(info.used)+' dari '+fmtS(info.limit):''),v,wr,msg)},{time:testTime(li,mi),lives:LIVES})}
 
+let AC;
+// efek suara dibuat langsung dengan Web Audio, tanpa file suara
+function sfx(t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const N={ok:[[660,0],[880,.09]],bad:[[220,0],[175,.13]],tap:[[990,0]],win:[[523,0],[659,.1],[784,.2],[1047,.3]],end:[[440,0],[523,.13]]}[t];N.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+d;o.type=t=='bad'?'square':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(t=='bad'?.07:.2,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+(t=='win'&&d>=.3?.5:.22));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.55)})}catch(e){}}
+function boyTap(el){el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig');if(!('speechSynthesis' in window))return sfx('win');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Keep learning!');u.lang='en-US';const v=pickVoice();if(v)u.voice=v;u.pitch=1.5;speechSynthesis.speak(u)}
 function run(list,done,opts){let i=0,ok=0,wrong=[],stk=0,ans=false,dead=false;const LIV=opts&&opts.lives;let lives=LIV||0;const T=opts&&opts.time,t0=Date.now(),end=T?t0+T*1000:0;clearInterval(TMR);
  const finish=(to,dd)=>{clearInterval(TMR);done(ok,list.length,wrong,(T||LIV)?{timeout:!!to,used:T?Math.min(T,Math.round((Date.now()-t0)/1000)):0,limit:T||0,dead:!!(dd||dead),lives:Math.max(0,lives)}:null)};
  if(T)TMR=setInterval(()=>{const el=document.getElementById('tmr');if(!el){clearInterval(TMR);return}const r=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent='⏱ '+fmtS(r);el.classList.toggle('lo',r<=60);if(r<=0){const un=list.slice(i+(ans?1:0));wrong.push(...un);if(LIV){lives-=un.length;if(lives<=0)dead=true}finish(true)}},500);
  const next=()=>{ans=false;if(i>=list.length)return finish(false);const e=list[i];
   const head=`<div class="ls ex"><div class=lh style="margin-bottom:8px"><span class=chip>Soal ${i+1}/${list.length}</span><span class=chip>⭐ ${ok}${stk>=2?' · 🔥 '+stk:''}</span>${LIV?`<span class=chip id=lvs>${hearts(lives,LIV)}</span>`:''}${T?`<span class=chip id=tmr>⏱ ${fmtS(Math.max(0,Math.ceil((end-Date.now())/1000)))}</span>`:''}</div><div class=bar2><i style="width:${i/list.length*100}%"></i></div><div class=lc style="padding-top:14px"><span class=kt>${KT[e.k][0]} ${KT[e.k][1]}</span>`;
-  const fin=(c,a)=>{ans=true;if(c){ok++;stk++}else{wrong.push(e);stk=0;if(LIV){lives--;if(lives<=0)dead=true;const lc=document.getElementById('lvs');if(lc)lc.textContent=hearts(lives,LIV)}}
+  const fin=(c,a)=>{ans=true;sfx(c?'ok':'bad');if(c){ok++;stk++}else{wrong.push(e);stk=0;if(LIV){lives--;if(lives<=0)dead=true;const lc=document.getElementById('lvs');if(lc)lc.textContent=hearts(lives,LIV)}}
    const fb=document.getElementById('fb');fb.innerHTML=`<div class="fb2 ${c?'gd':'bd'}"><b>${c?pickOne(PR):'Jawaban yang benar:'}</b>${c?'':'<div class=ans>'+esc(a)+'</div><span class=mu>'+pickOne(EN)+'</span>'+(dead?'<div style="margin-top:6px"><b>💔 Nyawa terakhirmu habis. Tes berhenti.</b></div>':(LIV?'<div style="margin-top:6px">'+hearts(lives,LIV)+' Sisa nyawa: <b>'+lives+'</b></div>':''))}</div><button class="p go full" onclick="N()">${dead||i+1>=list.length?'Lihat hasil':'Lanjut'} ›</button>`;fb.scrollIntoView({behavior:'smooth',block:'nearest'})};
   window.N=()=>{if(dead)return finish(false,true);i++;next()};
   if(e.k=='mc'){const ord=shuf(e.o.map((_,j)=>j)),ci=ord.indexOf(e.a);tag(head+`<p class=q>${e.q}</p>`+ord.map((oi,j)=>`<button class=opt data-j=${j}><span class=lt>${'ABCD'[j]}</span>${e.o[oi]}</button>`).join('')+'<div id=fb></div></div></div>');
@@ -1327,7 +1334,7 @@ function run(list,done,opts){let i=0,ok=0,wrong=[],stk=0,ans=false,dead=false;co
    tag(head+`<p class=q>Pasangkan kata dengan artinya</p><div class=mg><div id=ml>${L.map(x=>`<button class=opt data-v="${x}">${x}</button>`).join('')}</div><div id=mr>${R.map(x=>`<button class=opt data-v="${x}">${x}</button>`).join('')}</div></div><div id=fb></div></div></div>`);
    document.querySelectorAll('#ml button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#ml button').forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel')});
    document.querySelectorAll('#mr button').forEach(b=>b.onclick=()=>{if(!sel)return;const p=e.p.find(p=>p[0]==sel.dataset.v);
-    if(p[1]==b.dataset.v){sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');sel.disabled=b.disabled=true;sel=null;if(!--left)fin(mist==0,'Semua pasangan sudah terpasang')}else{mist++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400)}})}};
+    if(p[1]==b.dataset.v){sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');sel.disabled=b.disabled=true;sel=null;sfx('tap');if(!--left)fin(mist==0,'Semua pasangan sudah terpasang')}else{mist++;sfx('bad');b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400)}})}};
  next()}
 let TF={k:'',q:'',a:false};
 const tkeys=()=>{const k=[];LV.forEach(L=>L.mods.forEach((m,mi)=>m.th&&m.th.forEach((t,ti)=>k.push({key:`${L.id}${mi}t${ti}`,lv:L.n,t:t.t}))));return k};
